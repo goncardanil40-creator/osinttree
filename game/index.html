@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ПЛАНЕР-01 · 3D-тренажёр сборки и разборки самолёта</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <!-- верхняя панель -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="logo">✈</span>
+      <div>
+        <strong>ПЛАНЕР-01</strong>
+        <em>3D-тренажёр сборки и разборки</em>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button id="modeBuild" class="mode active">Сборка</button>
+      <button id="modeDis" class="mode">Разборка</button>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><span>Время</span><b id="timer">0:00</b></div>
+      <div class="metric"><span>Ошибки</span><b id="errors">0</b></div>
+      <div class="metric"><span>Очки</span><b id="score">0</b></div>
+    </div>
+  </header>
+
+  <!-- прогресс -->
+  <div class="progress-wrap">
+    <div class="progress-bar"><div id="progressFill"></div></div>
+    <div class="progress-meta">
+      <span id="progressText">0 / 16</span>
+      <span id="bestLabel">рекорд: —</span>
+    </div>
+  </div>
+
+  <!-- правая колонка -->
+  <aside class="panel">
+    <div class="panel-head">
+      <h2>Порядок работ</h2>
+      <span id="stepLabel" class="step">—</span>
+    </div>
+    <div id="partsList" class="parts-list"></div>
+    <div class="panel-foot">
+      <button id="btnDemo" class="btn primary">▶ Авто-демо</button>
+      <button id="btnEngine" class="btn">▶ Запустить двигатель</button>
+      <div class="btn-row">
+        <button id="btnFlight" class="btn">✈ Полёт</button>
+        <button id="btnRotate" class="btn">⟳ Облёт</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnReset" class="btn ghost">↺ Заново</button>
+        <button id="btnSound" class="btn ghost">♪ Звук</button>
+        <button id="btnHelp" class="btn ghost">?</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- подсказки -->
+  <div id="hint" class="hint"></div>
+  <div id="labels" class="labels"></div>
+  <div id="toast" class="toast"></div>
+  <div id="tooltip" class="tooltip"></div>
+
+  <!-- легенда клавиш -->
+  <div class="keyhint">
+    <span><kbd>E</kbd> взрыв-схема</span>
+    <span><kbd>F</kbd> полёт</span>
+    <span><kbd>R</kbd> заново</span>
+    <span><kbd>Space</kbd> авто-демо</span>
+  </div>
+
+  <!-- помощь -->
+  <div id="helpPanel" class="help-panel">
+    <button id="helpClose" class="help-close">✕</button>
+    <h2>Как играть</h2>
+    <ol>
+      <li><b>Сборка:</b> деталь прилетает в разобранном виде. Кликните по ней, когда она нужна по порядку — она встанет на место с креплением.</li>
+      <li><b>Разборка:</b> обратный порядок. Снимайте деталь только тогда, когда она первая в списке.</li>
+      <li>Если перепутать порядок — <b>+1 ошибка</b> и −40 очков.</li>
+      <li><b>Авто-демо</b> покажет правильную последовательность сама.</li>
+      <li><b>Запустить двигатель</b> доступно только на полностью собранном самолёте: винт раскрутится, рули оживут.</li>
+      <li><b>Полёт</b> — круговой вираж с креном и мягкой посадкой.</li>
+      <li><b>E</b> — мгновенная взрыв-схема и обратно.</li>
+    </ol>
+    <p class="help-note">Управление камерой: ЛКМ — вращать, колесо — зум, ПКМ — сдвигать.</p>
+  </div>
+
+  <!-- модальное окно победы -->
+  <div id="modal" class="modal">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- загрузка -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="plane-loader">✈</div>
+      <h1>ПЛАНЕР-01</h1>
+      <p>сборка 3D-модели…</p>
+      <div class="loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module">
+    // снимаем загрузчик, когда сцена готова
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('loader').classList.add('hide'), 900);
+    });
+  </script>
+</body>
+</html>
