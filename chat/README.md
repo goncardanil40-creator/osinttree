@@ -21,15 +21,64 @@ PORT=3000 node chat/server.js    # другой порт
 | `/health` | `{"ok":true,"rooms":…,"clients":…,"uptime":…}` |
 | `/ws` | WebSocket-канал чата |
 
+Запуск одной командой (проверяет наличие и версию Node, при `--share` поднимает
+публичный туннель, если установлен `cloudflared`):
+
+```bash
+./chat/start.sh                 # порт 8081
+PORT=3000 ./chat/start.sh       # другой порт
+./chat/start.sh --share         # + публичная https-ссылка
+```
+
 Как позвать человека: войдите в комнату → кнопка **«Ссылка»** в шапке → ссылка вида
 `https://хост/?room=ABCD12` копируется в буфер, отправьте её любым мессенджером.
 Один и тот же код комнаты можно ввести руками на экране входа.
+
+## Запуск в Termux (Android)
+
+Чат — чистый Node без зависимостей, поэтому в Termux он запускается целиком, ничего компилировать не нужно.
+
+```bash
+pkg update && pkg install -y nodejs-lts git
+# вариант А: клонировать (репозиторий публичный)
+git clone https://github.com/goncardanil40-creator/osinttree.git
+cd osinttree
+git switch arena/9e23d8a1-osinttree        # ветка с чатом
+
+# вариант Б: без git — скачать архив ~1 МБ и распаковать
+# curl -L -o osint.tar.gz https://codeload.github.com/goncardanil40-creator/osinttree/tar.gz/refs/heads/arena/9e23d8a1-osinttree
+# tar xzf osint.tar.gz && cd osinttree-arena-9e23d8a1-osinttree
+
+node chat/server.js                        # или ./chat/start.sh
+# сервер запущен → открыть http://localhost:8081/ в браузере телефона
+```
+
+Полезное для телефона:
+
+| Задача | Команда |
+|---|---|
+| Не дать Android усыпить сессию | жест слева → **Acquire wakelock**, либо `termux-wake-lock` |
+| Свой порт | `PORT=3000 node chat/server.js` |
+| Постоянный запуск при заходе | `mkdir -p ~/.termux/boot` затем `echo '~/osinttree/chat/start.sh' > ~/.termux/boot/start-chat.sh` (нужен пакет `termux-boot`) |
+| Публичная ссылка для другого города | `pkg install cloudflared` затем `./chat/start.sh --share` |
+| Ссылка для другого устройства в своём Wi-Fi | Wi-Fi должен быть один; в консоли будет строка «в сети: http://192.168.x.x:8081/» — давайте её |
+
+Что важно знать про Termux:
+
+- `localhost` в телефоне — это сам телефон. Другой человек не откроет `localhost:8081`;
+  для него нужен либо адрес `192.168.x.x` в общей сети, либо туннель (`--share`).
+- Android иногда убивает Termux в фоне: `termux-wake-lock` + отключить оптимизацию
+  батареи для Termux в настройках Android.
+- Туннель `cloudflared` даёт адрес вида `https://xxx.trycloudflare.com` — он живёт,
+  пока жива сессия Termux, и меняется при каждом перезапуске.
+- Порт ниже 1024 в Termux недоступен без root — используйте 8081 или 3000.
 
 ## Устройство
 
 ```
 chat/
   server.js    HTTP + WebSocket на голом Node (свои кадры RFC 6455), комнаты, лимиты
+  start.sh     запуск в одну команду (+ необязательный публичный туннель)
   index.html   два экрана: вход (#gate) и комната (#room)
   style.css    тёмная «инженерная» тема, адаптив 560/900 px
   client.js    ES-модуль клиента: подключение, автопереподключение, рендер
